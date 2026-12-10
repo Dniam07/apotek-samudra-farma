@@ -5,11 +5,14 @@
 @section('content')
 <div class="auth-wrap">
     <div class="auth-card">
-        <div class="auth-badge">🩺</div>
-        <h1 style="margin:0 0 6px;font-size:22px;text-align:center;color:var(--forest);">Daftar Akun Pasien</h1>
-        <p style="margin:0 0 22px;font-size:13.5px;color:var(--muted);text-align:center;">
+        <div class="auth-avatar" aria-hidden="true">
+            <i data-lucide="user-plus"></i>
+        </div>
+        <h1 style="margin:0 0 6px;font-size:22px;text-align:center;color:var(--ink);">Daftar Akun Pasien</h1>
+        <p style="margin:0;font-size:13.5px;color:var(--muted);text-align:center;">
             Buat akun untuk mengajukan konsultasi online &amp; menyimpan riwayat konsultasi Anda.
         </p>
+        <div class="auth-divider"></div>
 
         <form method="POST" action="{{ route('register.store') }}">
             @csrf
@@ -38,7 +41,10 @@
                 <input id="password_confirmation" class="input" type="password" name="password_confirmation" placeholder="Ulangi kata sandi" required>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block">Daftar Sekarang →</button>
+            <button type="submit" class="btn btn-primary btn-block">
+                Daftar Sekarang
+                <i data-lucide="arrow-right"></i>
+            </button>
         </form>
 
         <p style="margin:18px 0 0;text-align:center;font-size:13px;color:var(--muted);">

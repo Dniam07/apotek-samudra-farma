@@ -11,7 +11,7 @@
     <div class="nav-wrap">
         <header class="site-navbar">
             <a href="{{ route('home') }}" class="brand">
-                <span class="brand-icon" aria-hidden="true">+</span>
+                <span class="brand-icon" aria-hidden="true"><i data-lucide="plus"></i></span>
                 <span>
                     <strong class="brand-title">Apotek Samudra Farma</strong>
                     <span class="brand-sub">Layanan Kesehatan &amp; Farmasi Terpercaya</span>
@@ -19,36 +19,19 @@
             </a>
 
             <nav class="nav-links" aria-label="Navigasi utama">
-                @if(Route::has('medicines.index'))
-                    <a href="{{ route('medicines.index') }}" class="nav-link {{ request()->routeIs('medicines.*') ? 'active' : '' }}">Obat</a>
-                @endif
-                @if(Route::has('consultations.create'))
-                    <a href="{{ route('consultations.create') }}" class="nav-link {{ request()->routeIs('consultations.*') ? 'active' : '' }}">Konsultasi</a>
-                @endif
+                <a href="{{ route('medicines.index') }}" class="nav-link {{ request()->routeIs('medicines.*') ? 'active' : '' }}">Obat</a>
+                <a href="{{ route('consultations.create') }}" class="nav-link {{ request()->routeIs('consultations.*') ? 'active' : '' }}">Konsultasi</a>
                 <a href="{{ route('home') }}#lokasi" class="nav-link">Lokasi</a>
-                @if(Route::has('articles.index'))
-                    <a href="{{ route('articles.index') }}" class="nav-link {{ request()->routeIs('articles.*') ? 'active' : '' }}">Artikel</a>
-                @endif
+                <a href="{{ route('articles.index') }}" class="nav-link {{ request()->routeIs('articles.*') ? 'active' : '' }}">Artikel</a>
             </nav>
 
             <div class="nav-actions">
-                @auth
-                    @if(auth()->user()->hasRole('admin') && Route::has('admin.dashboard'))
-                        <a href="{{ route('admin.dashboard') }}" class="btn btn-teal btn-sm">Panel Admin</a>
-                    @elseif(auth()->user()->hasRole('apoteker') && Route::has('apoteker.consultations.index'))
-                        <a href="{{ route('apoteker.consultations.index') }}" class="btn btn-teal btn-sm">Panel Apoteker</a>
-                    @elseif(Route::has('consultations.index'))
-                        <a href="{{ route('consultations.index') }}" class="nav-link {{ request()->routeIs('consultations.index', 'consultations.show') ? 'active' : '' }}">Riwayat</a>
-                    @endif
-
-                    <span class="user-pill">{{ auth()->user()->name }}</span>
-                    <form method="POST" action="{{ route('logout') }}" style="margin:0;">
-                        @csrf
-                        <button type="submit" class="btn btn-outline btn-sm">Keluar</button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="btn btn-primary btn-sm">Masuk →</a>
-                @endauth
+                <a href="{{ route('consultations.index') }}" class="nav-link {{ request()->routeIs('consultations.index', 'consultations.show') ? 'active' : '' }}">Riwayat</a>
+                <a href="{{ route('admin.dashboard') }}" class="btn btn-outline btn-sm">Panel Admin</a>
+                <a href="{{ route('login') }}" class="btn btn-primary btn-sm">
+                    Login Admin
+                    <i data-lucide="arrow-right"></i>
+                </a>
             </div>
         </header>
     </div>
@@ -65,18 +48,25 @@
             <div class="footer-inner">
                 <div>
                     <h3>Apotek Samudra Farma</h3>
-                    <p>Jl. Samudra Raya No. 45, Kec. Samudra, Purwokerto · Telp: (0281) 5589-2400</p>
+                    <p>Jl. Samudra Raya No. 45, Kec. Samudra, Kota Sehat · Telp: (021) 5589-2400</p>
                     <p><strong>Buka Setiap Hari: 07:00 – 22:00 WIB (Apoteker Siaga)</strong></p>
                 </div>
                 <div class="hero-cta">
-                    <a href="https://maps.google.com/?q=Purwokerto" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Petunjuk Arah (Google Maps)</a>
-                    <a href="https://wa.me/6281234567890" target="_blank" rel="noopener" class="btn btn-teal btn-sm">Hubungi WhatsApp Apotek</a>
+                    <a href="https://maps.google.com/?q=Purwokerto" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+                        <i data-lucide="navigation"></i>
+                        Petunjuk Arah (Google Maps)
+                    </a>
+                    <a href="https://wa.me/6281234567890" target="_blank" rel="noopener" class="btn btn-teal btn-sm">
+                        <i data-lucide="phone"></i>
+                        Hubungi WhatsApp Apotek
+                    </a>
                 </div>
             </div>
             <div class="footer-copy">© {{ date('Y') }} Apotek Samudra Farma. Hak Cipta Dilindungi.</div>
         </div>
     </footer>
 
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="{{ asset('js/apotek.js') }}" defer></script>
 </body>
 </html>

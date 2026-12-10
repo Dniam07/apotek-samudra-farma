@@ -6,82 +6,112 @@
     <title>@yield('title', 'Dashboard') · Panel Apotek Samudra Farma</title>
     <link rel="stylesheet" href="{{ asset('css/apotek.css') }}">
 </head>
-<body>
-    @php
-        $user = auth()->user();
-        $isAdmin = $user && $user->hasRole('admin');
-        $isApoteker = $user && $user->hasRole('apoteker');
-    @endphp
-
+<body class="admin-body">
     <div class="admin-shell">
-        <aside class="admin-sidebar" aria-label="Menu panel staf">
+        {{-- Full-Height Forest Green Sidebar --}}
+        <aside class="admin-sidebar" aria-label="Menu panel admin dan apoteker">
             <div>
-                <a href="{{ Route::has('admin.dashboard') ? route('admin.dashboard') : route('home') }}" class="side-brand">
-                    <span class="role-chip">{{ $isAdmin ? 'ADM' : 'APT' }}</span>
+                <a href="{{ route('admin.dashboard') }}" class="admin-brand">
+                    <span class="admin-brand-icon" aria-hidden="true"><i data-lucide="plus"></i></span>
                     <span>
-                        <strong class="brand-title">Samudra Farma</strong>
-                        <span class="brand-sub">{{ $isAdmin ? 'Panel Admin' : 'Panel Apoteker' }}</span>
+                        <strong>Samudra Farma</strong>
+                        <span>{{ request()->routeIs('apoteker.*') ? 'Panel Apoteker Klinis' : 'Panel Manajemen Admin' }}</span>
                     </span>
                 </a>
 
+                <div class="side-group-label">Utama</div>
                 <nav class="side-nav">
-                    @if(Route::has('admin.dashboard'))
-                        <a href="{{ route('admin.dashboard') }}" class="side-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                            <span>📊</span> Dashboard
-                        </a>
-                    @endif
+                    <a href="{{ route('admin.dashboard') }}" class="side-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                        <span class="side-link-left"><i data-lucide="layout-grid"></i> Dashboard</span>
+                    </a>
+                </nav>
 
-                    @if($isApoteker && Route::has('apoteker.consultations.index'))
-                        <a href="{{ route('apoteker.consultations.index') }}" class="side-link {{ request()->routeIs('apoteker.consultations.*') ? 'active' : '' }}">
-                            <span>💬</span> Antrean Konsultasi
-                        </a>
-                    @endif
+                <div class="side-group-label">Layanan Klinis (Apoteker)</div>
+                <nav class="side-nav">
+                    <a href="{{ route('apoteker.consultations.index') }}" class="side-link {{ request()->routeIs('apoteker.consultations.*') ? 'active' : '' }}">
+                        <span class="side-link-left"><i data-lucide="message-square"></i> Antrean Konsultasi</span>
+                        <span class="side-pill">3</span>
+                    </a>
+                </nav>
 
-                    @if($isAdmin && Route::has('admin.medicines.index'))
-                        <a href="{{ route('admin.medicines.index') }}" class="side-link {{ request()->routeIs('admin.medicines.*') ? 'active' : '' }}">
-                            <span>💊</span> Data &amp; Stok Obat
-                        </a>
-                    @endif
+                <div class="side-group-label">Master Data (Admin)</div>
+                <nav class="side-nav">
+                    <a href="{{ route('admin.medicines.index') }}" class="side-link {{ request()->routeIs('admin.medicines.*') ? 'active' : '' }}">
+                        <span class="side-link-left"><i data-lucide="pill"></i> Data &amp; Stok Obat</span>
+                    </a>
+                    <a href="{{ route('admin.staff.index') }}" class="side-link {{ request()->routeIs('admin.staff.*') ? 'active' : '' }}">
+                        <span class="side-link-left"><i data-lucide="users"></i> Akun Staf &amp; Apoteker</span>
+                    </a>
+                    <a href="{{ route('admin.articles.index') }}" class="side-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">
+                        <span class="side-link-left"><i data-lucide="file-text"></i> Artikel Kesehatan</span>
+                    </a>
+                </nav>
 
-                    @if($isAdmin && Route::has('admin.staff.index'))
-                        <a href="{{ route('admin.staff.index') }}" class="side-link {{ request()->routeIs('admin.staff.*') ? 'active' : '' }}">
-                            <span>👥</span> Akun Staf
-                        </a>
-                    @endif
-
-                    @if($isAdmin && Route::has('admin.articles.index'))
-                        <a href="{{ route('admin.articles.index') }}" class="side-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">
-                            <span>📰</span> Artikel Kesehatan
-                        </a>
-                    @endif
-
-                    @if(Route::has('profile.edit'))
-                        <a href="{{ route('profile.edit') }}" class="side-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                            <span>⚙️</span> Profil Saya
-                        </a>
-                    @endif
+                <div class="side-group-label">Pengaturan</div>
+                <nav class="side-nav">
+                    <a href="{{ route('profile.edit') }}" class="side-link {{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                        <span class="side-link-left"><i data-lucide="user-cog"></i> Profil &amp; Password</span>
+                    </a>
                 </nav>
             </div>
 
-            <div class="side-footer">
-                <div class="side-user">
-                    <strong>{{ $user?->name }}</strong>
-                    <span>{{ $user?->role?->name }} · {{ $user?->email }}</span>
-                </div>
-                <a href="{{ route('home') }}" class="btn btn-outline btn-sm btn-block">↗ Lihat Website</a>
-                <form method="POST" action="{{ route('logout') }}" style="margin:0;">
-                    @csrf
-                    <button type="submit" class="btn btn-delete btn-block">Keluar</button>
-                </form>
+            <div class="side-bottom">
+                <button type="button" class="side-user-card" data-modal-open="modal-profile-logout">
+                    <span class="side-avatar">DA</span>
+                    <span class="side-user-meta">
+                        <strong>Deniar Aufan Ni'am</strong>
+                        <span>Admin Sistem · Aktif</span>
+                    </span>
+                    <i data-lucide="log-out" style="color:#94A3B8;"></i>
+                </button>
             </div>
         </aside>
 
-        <main class="admin-main">
-            @include('layouts.flash')
-            @yield('content')
-        </main>
+        {{-- Full-Width Main Workspace with Sticky Topbar --}}
+        <div class="admin-workspace">
+            <header class="admin-topbar">
+                <div class="admin-topbar-left">
+                    <small>Apotek Samudra Farma / @yield('title', 'Dashboard')</small>
+                    <h1>@yield('title', 'Dashboard')</h1>
+                </div>
+                <div class="admin-topbar-right">
+                    <span class="badge badge-success">● Apoteker Siaga · 07:00–22:00 WIB</span>
+                    <a href="{{ route('home') }}" class="btn btn-outline btn-sm">
+                        <i data-lucide="external-link"></i> Lihat Website Publik
+                    </a>
+                </div>
+            </header>
+
+            <main class="admin-main">
+                @include('layouts.flash')
+                @yield('content')
+            </main>
+        </div>
     </div>
 
+    {{-- Modal Profil & Logout --}}
+    <div class="modal-backdrop" id="modal-profile-logout" role="dialog" aria-modal="true">
+        <div class="modal-box" style="max-width:400px;">
+            <h3>Profil Staf &amp; Sesi</h3>
+            <p class="modal-sub">Deniar Aufan Ni'am · Admin Sistem (admin@samudrafarma.com)</p>
+            <div class="list-stack" style="margin-bottom:14px;">
+                <a href="{{ route('profile.edit') }}" class="btn btn-outline btn-block">
+                    <i data-lucide="settings"></i> Edit Profil &amp; Password
+                </a>
+                <a href="{{ route('home') }}" class="btn btn-outline btn-block">
+                    <i data-lucide="external-link"></i> Lihat Website Publik
+                </a>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" data-modal-close>Tutup</button>
+                <a href="{{ route('login') }}" class="btn btn-danger-solid">
+                    <i data-lucide="log-out"></i> Keluar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
     <script src="{{ asset('js/apotek.js') }}" defer></script>
 </body>
 </html>
