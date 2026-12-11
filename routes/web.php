@@ -58,7 +58,9 @@ Route::prefix('apoteker')->name('apoteker.')->group(function () {
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/obat', [AdminMedicineController::class, 'index'])->name('medicines.index');
-    Route::get('/staf', [StaffController::class, 'index'])->name('staff.index');
+    Route::get('/staf', [StaffController::class, 'index'])
+        ->middleware(['auth', 'role:admin'])
+        ->name('staff.index');
     Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
 });
 
