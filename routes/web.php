@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MedicineController as AdminMedicineController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Api\StaffApiController;
 use App\Http\Controllers\Apoteker\ConsultationController as ApotekerConsultationController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
@@ -73,4 +74,12 @@ Route::middleware(['auth', 'role:admin,apoteker,pasien'])->prefix('profil')->nam
     Route::get('/', [ProfileController::class, 'edit'])->name('edit');
     Route::put('/', [ProfileController::class, 'update'])->name('update');
     Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password.update');
+});
+
+// =========================================================================
+// 5. REST API Modul Staf (Hanief)
+// =========================================================================
+Route::middleware(['auth', 'role:admin'])->prefix('api/staf')->name('api.staff.')->group(function () {
+    Route::get('/', [StaffApiController::class, 'index'])->name('index');
+    Route::get('/{staff}', [StaffApiController::class, 'show'])->name('show');
 });
