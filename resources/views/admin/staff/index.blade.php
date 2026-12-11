@@ -118,7 +118,14 @@
 
                     <div class="list-row-actions">
                         @if (auth()->id() !== $staff->id)
-                            <button type="button" class="btn btn-delete" data-modal-open="modal-confirm-delete">Hapus</button>
+                            <button
+                                type="button"
+                                class="btn btn-delete"
+                                data-modal-open="modal-confirm-delete"
+                                data-delete-url="{{ route('admin.staff.destroy', $staff) }}"
+                                data-staff-name="{{ $staff->name }}"
+                                data-staff-email="{{ $staff->email }}"
+                            >Hapus</button>
                         @endif
                         <a href="{{ route('admin.staff.edit', $staff) }}" class="btn btn-edit">Edit Staf</a>
                     </div>
@@ -143,14 +150,54 @@
         {{ $staffMembers->links('admin.staff._pagination') }}
     </section>
 
-    {{-- Placeholder Modal H3 (Hapus Staf & Proteksi akan diimplementasikan pada tahap H3) --}}
-    <div class="modal-backdrop" id="modal-confirm-delete" role="dialog" aria-modal="true">
-        <div class="modal-box" style="max-width:420px;">
-            <h3>Hapus Akun Staf</h3>
-            <p class="modal-sub">Fitur penghapusan akun staf beserta proteksi keamanannya akan diaktifkan pada tahap implementasi berikutnya (H3).</p>
-            <div class="modal-actions" style="grid-template-columns:1fr;">
-                <button type="button" class="btn btn-outline" data-modal-close>Tutup</button>
+    {{-- Modal Konfirmasi Hapus Akun Staf (H3) --}}
+    <div class="modal-backdrop" id="modal-confirm-delete" role="dialog" aria-modal="true" aria-labelledby="modal-delete-title">
+        <div class="modal-box" style="max-width:440px;">
+            <h3 id="modal-delete-title">Hapus Akun Staf Ini?</h3>
+            <p class="modal-sub">
+                Data akun yang dihapus tidak dapat dikembalikan. Jika staf memiliki riwayat klinis atau artikel, gunakan fitur Edit Staf untuk menonaktifkan akun.
+            </p>
+
+            <div style="padding:12px 14px;border:1px solid var(--danger-border);border-radius:10px;background:var(--danger-bg);margin-bottom:4px;">
+                <strong id="delete-target-name" style="display:block;font-size:14px;color:var(--ink);"></strong>
+                <span id="delete-target-email" style="display:block;font-size:12.5px;color:var(--danger-txt);"></span>
             </div>
+
+            <form id="form-confirm-delete" method="POST" action="">
+                @csrf
+                @method('DELETE')
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" data-modal-close>Batal</button>
+                    <button type="submit" class="btn btn-danger-solid">Ya, Hapus Akun</button>
+                </div>
+            </form>
         </div>
     </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const deleteModal = document.getElementById('modal-confirm-delete');
+        const deleteForm = document.getElementById('form-confirm-delete');
+        const nameTarget = document.getElementById('delete-target-name');
+        const emailTarget = document.getElementById('delete-target-email');
+
+        if (!deleteModal || !deleteForm || !nameTarget || !emailTarget) {
+            return;
+        }
+
+        document.querySelectorAll('[data-delete-url]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                deleteForm.action = btn.getAttribute('data-delete-url') || '';
+                nameTarget.textContent = btn.getAttribute('data-staff-name') || '';
+                emailTarget.textContent = btn.getAttribute('data-staff-email') || '';
+            });
+        });
+
+        deleteForm.addEventListener('submit', (event) => {
+            if (!deleteForm.getAttribute('action')) {
+                event.preventDefault();
+            }
+        });
+    });
+    </script>
 @endsection
