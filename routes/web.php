@@ -69,4 +69,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
 });
 
-Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+Route::middleware(['auth', 'role:admin,apoteker,pasien'])->prefix('profil')->name('profile.')->group(function () {
+    Route::get('/', [ProfileController::class, 'edit'])->name('edit');
+    Route::put('/', [ProfileController::class, 'update'])->name('update');
+    Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password.update');
+});
