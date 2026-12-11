@@ -64,6 +64,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/', [StaffController::class, 'store'])->name('store');
         Route::get('/{staff}/edit', [StaffController::class, 'edit'])->name('edit');
         Route::put('/{staff}', [StaffController::class, 'update'])->name('update');
+        Route::delete('/{staff}', [StaffController::class, 'destroy'])->name('destroy');
     });
     Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
 });

@@ -162,6 +162,66 @@ class StaffController extends Controller
     }
 
     /**
+     * Hapus akun staf dengan validasi proteksi relasi dan self-deletion.
+     */
+    public function destroy(Request $request, User $staff): RedirectResponse
+    {
+        $this->ensureStaffUser($staff);
+
+        if ($staff->id === $request->user()?->id) {
+            return redirect()
+                ->route('admin.staff.index')
+                ->with('error', 'Anda tidak dapat menghapus akun yang sedang Anda gunakan.');
+        }
+
+        if (($blockerMessage = $this->deletionBlockerMessage($staff)) !== null) {
+            return redirect()
+                ->route('admin.staff.index')
+                ->with('error', $blockerMessage);
+        }
+
+        $staffName = $staff->name;
+
+        DB::transaction(function () use ($staff): void {
+            $staff->pharmacistProfile()->delete();
+            $staff->delete();
+        });
+
+        return redirect()
+            ->route('admin.staff.index')
+            ->with('success', "Akun staf {$staffName} berhasil dihapus.");
+    }
+
+    /**
+     * Periksa relasi data yang melarang penghapusan permanen akun staf.
+     */
+    private function deletionBlockerMessage(User $staff): ?string
+    {
+        $checks = [
+            [
+                'exists' => $staff->consultationResponses()->exists(),
+                'reason' => 'memiliki riwayat tanggapan konsultasi',
+            ],
+            [
+                'exists' => $staff->articles()->exists(),
+                'reason' => 'tercatat sebagai penulis artikel kesehatan',
+            ],
+            [
+                'exists' => $staff->consultations()->exists(),
+                'reason' => 'memiliki riwayat konsultasi sebagai pengguna',
+            ],
+        ];
+
+        foreach ($checks as $check) {
+            if ($check['exists']) {
+                return "Akun {$staff->name} tidak dapat dihapus karena {$check['reason']}. Nonaktifkan status akun melalui fitur Edit Staf sebagai gantinya.";
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Ambil daftar role internal staf (Admin dan Apoteker).
      *
      * @return Collection<int, Role>
