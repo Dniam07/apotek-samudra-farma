@@ -37,9 +37,9 @@
                     Menampilkan {{ $staffMembers->total() }} akun internal apotek (Admin &amp; Apoteker)
                 </span>
             </div>
-            <button type="button" class="btn btn-edit" data-modal-open="modal-staf-form">
+            <a href="{{ route('admin.staff.create') }}" class="btn btn-edit">
                 <i data-lucide="plus"></i> Tambah Staf
-            </button>
+            </a>
         </div>
 
         <form method="GET" action="{{ route('admin.staff.index') }}" class="filter-bar" style="margin-bottom:18px;">
@@ -120,7 +120,7 @@
                         @if (auth()->id() !== $staff->id)
                             <button type="button" class="btn btn-delete" data-modal-open="modal-confirm-delete">Hapus</button>
                         @endif
-                        <button type="button" class="btn btn-edit" data-modal-open="modal-staf-form">Edit Staf</button>
+                        <a href="{{ route('admin.staff.edit', $staff) }}" class="btn btn-edit">Edit Staf</a>
                     </div>
                 </div>
             @empty
@@ -142,17 +142,6 @@
 
         {{ $staffMembers->links('admin.staff._pagination') }}
     </section>
-
-    {{-- Placeholder Modal H2 (Tambah/Edit Staf akan diimplementasikan pada tahap H2) --}}
-    <div class="modal-backdrop" id="modal-staf-form" role="dialog" aria-modal="true">
-        <div class="modal-box" style="max-width:440px;">
-            <h3>Form Tambah &amp; Edit Staf</h3>
-            <p class="modal-sub">Fitur tambah dan edit akun staf akan diaktifkan pada tahap implementasi berikutnya (H2).</p>
-            <div class="modal-actions" style="grid-template-columns:1fr;">
-                <button type="button" class="btn btn-outline" data-modal-close>Tutup</button>
-            </div>
-        </div>
-    </div>
 
     {{-- Placeholder Modal H3 (Hapus Staf & Proteksi akan diimplementasikan pada tahap H3) --}}
     <div class="modal-backdrop" id="modal-confirm-delete" role="dialog" aria-modal="true">
