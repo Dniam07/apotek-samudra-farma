@@ -70,6 +70,49 @@ class MedicineController extends Controller
             ->with('success', 'Data obat berhasil ditambahkan ke katalog.');
     }
 
+    public function edit(Medicine $medicine): View
+    {
+        $categories = MedicineCategory::orderBy('name')->get();
+        return view('admin.medicines.edit', compact('medicine', 'categories'));
+    }
+
+    public function update(UpdateMedicineRequest $request, Medicine $medicine): RedirectResponse
+    {
+        $data = $request->validated();
+
+        if ($medicine->name !== $data['name']) {
+            $data['slug'] = $this->generateUniqueSlug($data['name'], $medicine->id);
+        }
+
+        $data['is_active'] = $request->boolean('is_active', false);
+
+        if ($request->hasFile('image')) {
+            if ($medicine->image && Storage::disk('public')->exists($medicine->image)) {
+                Storage::disk('public')->delete($medicine->image);
+            }
+            $data['image'] = $request->file('image')->store('medicines', 'public');
+        }
+
+        $medicine->update($data);
+
+        return redirect()
+            ->route('admin.medicines.index')
+            ->with('success', 'Data dan stok obat berhasil diperbarui.');
+    }
+
+    public function destroy(Medicine $medicine): RedirectResponse
+    {
+        if ($medicine->image && Storage::disk('public')->exists($medicine->image)) {
+            Storage::disk('public')->delete($medicine->image);
+        }
+
+        $medicine->delete();
+
+        return redirect()
+            ->route('admin.medicines.index')
+            ->with('success', 'Data obat berhasil dihapus.');
+    }
+
     private function generateUniqueSlug(string $name, ?int $ignoreId = null): string
     {
         $baseSlug = Str::slug($name);
