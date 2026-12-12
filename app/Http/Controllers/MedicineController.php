@@ -42,4 +42,24 @@ class MedicineController extends Controller
             'totalActiveMedicines'
         ));
     }
+
+    public function show(string $slug): View
+    {
+        $medicine = Medicine::with('category')
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->firstOrFail();
+
+        $relatedMedicines = Medicine::with('category')
+            ->where('category_id', $medicine->category_id)
+            ->where('id', '!=', $medicine->id)
+            ->where('is_active', true)
+            ->latest()
+            ->take(4)
+            ->get();
+
+        $variants = $relatedMedicines;
+
+        return view('medicines.show', compact('medicine', 'relatedMedicines', 'variants'));
+    }
 }
