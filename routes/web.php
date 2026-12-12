@@ -72,3 +72,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+// =========================================================================
+// 5. REST API Publik Obat (Agdita)
+// =========================================================================
+Route::prefix('api/v1')->group(function () {
+    Route::get('/medicines', [\App\Http\Controllers\Api\MedicineApiController::class, 'index']);
+    Route::get('/medicines/{slug}', [\App\Http\Controllers\Api\MedicineApiController::class, 'show']);
+});
