@@ -7,6 +7,7 @@ use App\Http\Requests\StoreMedicineRequest;
 use App\Http\Requests\UpdateMedicineRequest;
 use App\Models\Medicine;
 use App\Models\MedicineCategory;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -44,5 +45,45 @@ class MedicineController extends Controller
             'safeStockCount',
             'totalUnits'
         ));
+    }
+
+    public function create(): View
+    {
+        $categories = MedicineCategory::orderBy('name')->get();
+        return view('admin.medicines.create', compact('categories'));
+    }
+
+    public function store(StoreMedicineRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $data['slug'] = $this->generateUniqueSlug($data['name']);
+        $data['is_active'] = $request->boolean('is_active', true);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('medicines', 'public');
+        }
+
+        Medicine::create($data);
+
+        return redirect()
+            ->route('admin.medicines.index')
+            ->with('success', 'Data obat berhasil ditambahkan ke katalog.');
+    }
+
+    private function generateUniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($name);
+        $slug = $baseSlug;
+        $counter = 1;
+
+        while (
+            Medicine::where('slug', $slug)
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->exists()
+        ) {
+            $slug = $baseSlug . '-' . $counter++;
+        }
+
+        return $slug;
     }
 }
