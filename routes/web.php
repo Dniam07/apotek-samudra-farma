@@ -53,11 +53,20 @@ Route::prefix('apoteker')->name('apoteker.')->group(function () {
 
 // =========================================================================
 // 4. Panel Admin & Profil (Deniar, Hanief, Agdita, Ryan)
-//    Nanti tambahkan ->middleware(['auth', 'role:admin']) saat integrasi DB
 // =========================================================================
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/obat', [AdminMedicineController::class, 'index'])->name('medicines.index');
+
+    // Domain CRUD Obat (Agdita) — Dilindungi middleware auth & role:admin
+    Route::middleware(['auth', 'role:admin'])->group(function () {
+        Route::get('/obat', [AdminMedicineController::class, 'index'])->name('medicines.index');
+        Route::get('/obat/tambah', [AdminMedicineController::class, 'create'])->name('medicines.create');
+        Route::post('/obat', [AdminMedicineController::class, 'store'])->name('medicines.store');
+        Route::get('/obat/{medicine}/edit', [AdminMedicineController::class, 'edit'])->name('medicines.edit');
+        Route::put('/obat/{medicine}', [AdminMedicineController::class, 'update'])->name('medicines.update');
+        Route::delete('/obat/{medicine}', [AdminMedicineController::class, 'destroy'])->name('medicines.destroy');
+    });
+
     Route::get('/staf', [StaffController::class, 'index'])->name('staff.index');
     Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
 });
