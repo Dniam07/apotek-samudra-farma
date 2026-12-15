@@ -12,6 +12,8 @@
         $displayName = $authUser?->name ?? 'Tamu Staf';
         $displayEmail = $authUser?->email ?? '-';
         $displayRole = $authUser?->role?->name ?? 'Staf';
+        $isAdmin = $authUser?->hasRole('admin') ?? false;
+        $pendingConsultationsCount = \App\Models\Consultation::where('status', 'menunggu')->count();
         $initials = collect(explode(' ', trim($displayName)))
             ->filter()
             ->take(2)
@@ -42,22 +44,26 @@
                 <nav class="side-nav">
                     <a href="{{ route('apoteker.consultations.index') }}" class="side-link {{ request()->routeIs('apoteker.consultations.*') ? 'active' : '' }}">
                         <span class="side-link-left"><i data-lucide="message-square"></i> Antrean Konsultasi</span>
-                        <span class="side-pill">3</span>
+                        @if ($pendingConsultationsCount > 0)
+                            <span class="side-pill">{{ $pendingConsultationsCount }}</span>
+                        @endif
                     </a>
                 </nav>
 
-                <div class="side-group-label">Master Data (Admin)</div>
-                <nav class="side-nav">
-                    <a href="{{ route('admin.medicines.index') }}" class="side-link {{ request()->routeIs('admin.medicines.*') ? 'active' : '' }}">
-                        <span class="side-link-left"><i data-lucide="pill"></i> Data &amp; Stok Obat</span>
-                    </a>
-                    <a href="{{ route('admin.staff.index') }}" class="side-link {{ request()->routeIs('admin.staff.*') ? 'active' : '' }}">
-                        <span class="side-link-left"><i data-lucide="users"></i> Akun Staf &amp; Apoteker</span>
-                    </a>
-                    <a href="{{ route('admin.articles.index') }}" class="side-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">
-                        <span class="side-link-left"><i data-lucide="file-text"></i> Artikel Kesehatan</span>
-                    </a>
-                </nav>
+                @if ($isAdmin)
+                    <div class="side-group-label">Master Data (Admin)</div>
+                    <nav class="side-nav">
+                        <a href="{{ route('admin.medicines.index') }}" class="side-link {{ request()->routeIs('admin.medicines.*') ? 'active' : '' }}">
+                            <span class="side-link-left"><i data-lucide="pill"></i> Data &amp; Stok Obat</span>
+                        </a>
+                        <a href="{{ route('admin.staff.index') }}" class="side-link {{ request()->routeIs('admin.staff.*') ? 'active' : '' }}">
+                            <span class="side-link-left"><i data-lucide="users"></i> Akun Staf &amp; Apoteker</span>
+                        </a>
+                        <a href="{{ route('admin.articles.index') }}" class="side-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }}">
+                            <span class="side-link-left"><i data-lucide="file-text"></i> Artikel Kesehatan</span>
+                        </a>
+                    </nav>
+                @endif
 
                 <div class="side-group-label">Pengaturan</div>
                 <nav class="side-nav">
