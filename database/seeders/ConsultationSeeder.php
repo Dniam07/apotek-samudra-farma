@@ -19,7 +19,7 @@ class ConsultationSeeder extends Seeder
             ['slug' => 'swamedikasi'],
             [
                 'name' => 'Swamedikasi',
-                'description' => 'Rekomendasi obat bebas/terbatas (OTC) untuk keluhan ringan melalui Gateway Screening tanda bahaya.',
+                'description' => 'Rekomendasi obat bebas untuk keluhan ringan dengan pemeriksaan tanda bahaya.',
                 'requires_screening' => true,
             ]
         );

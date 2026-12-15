@@ -14,7 +14,7 @@
         $responseTypeLabels = [
             'informasi' => 'Informasi Obat (PIO)',
             'edukasi' => 'Edukasi Kesehatan',
-            'rekomendasi' => 'Rekomendasi Obat (OTC)',
+            'rekomendasi' => 'Rekomendasi Obat Bebas',
             'rujukan' => 'Rujukan Pemeriksaan Medis',
         ];
 
@@ -99,7 +99,7 @@
         <section class="card">
             @if ($consultation->has_red_flag && ! $consultation->response)
                 <div class="redflag-alert show" style="margin-bottom:0;">
-                    <h4><i data-lucide="shield-alert"></i> Arahan Pemeriksaan Medis (Gateway Screening)</h4>
+                    <h4><i data-lucide="shield-alert"></i> Arahan Pemeriksaan Medis</h4>
                     <p style="margin-bottom:10px;">
                         Sistem mendeteksi indikasi tanda bahaya sehingga <strong>swamedikasi mandiri tidak disarankan</strong>. Mohon segera periksa langsung ke Dokter atau IGD terdekat:
                     </p>
@@ -141,7 +141,7 @@
 
                 @if ($consultation->has_red_flag && $consultation->redFlags->isNotEmpty())
                     <div class="redflag-alert show" style="margin-bottom:16px;">
-                        <h4><i data-lucide="shield-alert"></i> Catatan Tanda Bahaya (Gateway Screening)</h4>
+                        <h4><i data-lucide="shield-alert"></i> Catatan Tanda Bahaya</h4>
                         <p style="margin:0;">Terdeteksi: {{ $consultation->redFlags->pluck('name')->join(', ') }}.</p>
                     </div>
                 @endif
@@ -191,7 +191,7 @@
                 <div class="info-panel" style="margin-top:0;">
                     <h3><i data-lucide="clock"></i> Menunggu Tanggapan Apoteker</h3>
                     <p style="margin:0;font-size:13.5px;color:var(--body);line-height:1.6;">
-                        Permintaan konsultasi Anda sudah lolos Gateway Screening dan masuk ke antrean Apoteker Samudra Farma. Anda masih dapat mengubah keluhan selama belum ditanggapi.
+                        Permintaan konsultasi Anda telah diterima dan masuk ke antrean Apoteker Samudra Farma. Anda masih dapat mengubah keluhan selama belum ditanggapi.
                     </p>
                 </div>
             @endif

@@ -49,7 +49,7 @@
             </div>
 
             <div class="screening-box" id="gateway-screening-box">
-                <h3><i data-lucide="shield-alert"></i> Gateway Screening Tanda Bahaya (Khusus Swamedikasi)</h3>
+                <h3><i data-lucide="shield-alert"></i> Pemeriksaan Tanda Bahaya (Khusus Swamedikasi)</h3>
                 <p>Centang jika pasien mengalami salah satu kondisi di bawah ini.</p>
                 <div class="screening-list">
                     @foreach ($redFlags as $flag)

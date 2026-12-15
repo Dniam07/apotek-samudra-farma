@@ -34,10 +34,10 @@
             </div>
 
             <div class="info-panel" style="margin-top:16px;">
-                <h3>Alur Konsultasi Request–Response</h3>
+                <h3>Cara Konsultasi Online</h3>
                 <ul>
-                    <li>Pilih salah satu dari 4 jenis pelayanan farmasi.</li>
-                    <li>Khusus <strong>Swamedikasi</strong>, lengkapi Gateway Screening tanda bahaya.</li>
+                    <li>Pilih salah satu dari 4 jenis layanan farmasi sesuai kebutuhan Anda.</li>
+                    <li>Khusus <strong>Swamedikasi</strong>, lengkapi pemeriksaan tanda bahaya terlebih dahulu.</li>
                     <li>Tanggapan resmi Apoteker tersimpan di halaman <strong>Riwayat Saya</strong>.</li>
                 </ul>
             </div>
@@ -86,9 +86,9 @@
                                     </div>
                                 </div>
                                 @if ($service->requires_screening)
-                                    <span class="badge badge-warning">Gateway Screening</span>
+                                    <span class="badge badge-warning" style="white-space:nowrap;flex-shrink:0;">Skrining Gejala</span>
                                 @else
-                                    <span class="badge badge-mint">Request–Response</span>
+                                    <span class="badge badge-mint" style="white-space:nowrap;flex-shrink:0;">Dijawab Apoteker</span>
                                 @endif
                             </div>
                         @endforeach
@@ -116,9 +116,9 @@
                         @enderror
                     </div>
 
-                    {{-- Gateway Screening Tanda Bahaya (Otomatis muncul saat layanan butuh screening) --}}
+                    {{-- Pemeriksaan Tanda Bahaya (Otomatis muncul saat layanan butuh skrining) --}}
                     <div class="screening-box" id="gateway-screening-box">
-                        <h3><i data-lucide="shield-alert"></i> Gateway Screening Tanda Bahaya (Khusus Swamedikasi)</h3>
+                        <h3><i data-lucide="shield-alert"></i> Pemeriksaan Tanda Bahaya (Khusus Swamedikasi)</h3>
                         <p>Centang jika pasien mengalami salah satu kondisi di bawah ini. Jika tidak ada, langsung lanjutkan isi keluhan.</p>
                         <div class="screening-list">
                             @foreach ($redFlags as $flag)
@@ -140,7 +140,7 @@
 
                     <div class="redflag-alert" id="redflag-alert">
                         <h4><i data-lucide="alert-triangle"></i> Terdeteksi Indikasi Tanda Bahaya (Rujukan Medis)</h4>
-                        <p>Berdasarkan hasil Gateway Screening, keluhan ini <strong>tidak disarankan untuk swamedikasi mandiri</strong>. Sistem akan menyimpan tiket sebagai <strong>Rujukan Medis</strong> agar Anda segera memeriksakan diri ke Dokter atau IGD terdekat.</p>
+                        <p>Berdasarkan gejala yang Anda pilih, keluhan ini <strong>tidak disarankan untuk swamedikasi mandiri</strong>. Sistem akan menyimpan tiket sebagai <strong>Rujukan Medis</strong> agar Anda segera memeriksakan diri ke Dokter atau IGD terdekat.</p>
                     </div>
 
                     <div class="field">

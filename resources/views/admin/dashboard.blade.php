@@ -66,7 +66,7 @@
         <div class="panel-head">
             <h2>Antrean Konsultasi Pasien</h2>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                <span class="badge badge-mint">● Live Queue ({{ $recentConsultations->count() }} Permintaan Terbaru)</span>
+                <span class="badge badge-mint">{{ $recentConsultations->count() }} Permintaan Terbaru</span>
                 <a href="{{ route('apoteker.consultations.index') }}" class="btn btn-outline btn-sm">Lihat Semua</a>
             </div>
         </div>
@@ -100,7 +100,7 @@
                             </strong>
                             <span>
                                 @if ($item->has_red_flag && $item->redFlags->isNotEmpty())
-                                    Gateway Screening: {{ $item->redFlags->first()->name }} · Otomatis diarahkan ke Rujukan Medis
+                                    Tanda Bahaya: {{ $item->redFlags->first()->name }} · Diarahkan ke Rujukan Medis
                                 @else
                                     Keluhan: {{ \Illuminate\Support\Str::limit($item->complaint, 110) }}
                                 @endif

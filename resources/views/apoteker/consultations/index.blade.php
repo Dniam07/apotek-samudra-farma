@@ -7,7 +7,7 @@
         <div class="panel-head" style="gap:12px;flex-wrap:wrap;">
             <div>
                 <h2 style="font-size:18px;margin-bottom:2px;">Antrean Permintaan Konsultasi Pasien</h2>
-                <span style="font-size:12.5px;color:var(--muted);">Tinjau keluhan, hasil Gateway Screening, dan berikan tanggapan resmi berbasis Request–Response.</span>
+                <span style="font-size:12.5px;color:var(--muted);">Tinjau keluhan pasien, hasil pemeriksaan tanda bahaya, dan kirimkan tanggapan resmi Apoteker.</span>
             </div>
             <div class="chip-group">
                 <a href="{{ route('apoteker.consultations.index', array_filter(['q' => $keyword])) }}" class="filter-chip {{ $activeStatus === 'all' ? 'active' : '' }}">
@@ -65,9 +65,9 @@
                                 {{ $item->code }} · {{ $item->patient?->name ?? 'Pasien' }}
                                 ({{ $item->service?->name ?? 'Konsultasi' }}
                                 @if ($item->has_red_flag)
-                                    · Red Flag Terdeteksi
+                                    · Terdeteksi Tanda Bahaya
                                 @elseif ($item->service?->requires_screening)
-                                    · Lolos Screening
+                                    · Aman untuk Swamedikasi
                                 @endif)
                             </strong>
                             <span>

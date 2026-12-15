@@ -50,7 +50,7 @@
                             <strong>
                                 {{ $item->code }} · {{ $item->service?->name ?? 'Konsultasi' }}
                                 @if ($item->has_red_flag)
-                                    (Gateway Screening)
+                                    (Tanda Bahaya)
                                 @endif
                             </strong>
                             <span>

@@ -72,7 +72,7 @@ class ConsultationController extends Controller
         if ($hasRedFlag) {
             return redirect()
                 ->route('consultations.show', $consultation->code)
-                ->with('error', 'Gateway Screening mendeteksi tanda bahaya. Mohon segera ikuti arahan rujukan medis.');
+                ->with('error', 'Terdeteksi tanda bahaya pada gejala Anda. Mohon segera ikuti arahan pemeriksaan medis.');
         }
 
         return redirect()
@@ -188,7 +188,7 @@ class ConsultationController extends Controller
         });
 
         $message = $hasRedFlag
-            ? 'Pembaruan disimpan. Gateway Screening mendeteksi tanda bahaya dan mengarahkan ke rujukan medis.'
+            ? 'Pembaruan disimpan. Karena terdeteksi tanda bahaya, tiket diarahkan ke rujukan medis.'
             : 'Permintaan konsultasi '.$consultation->code.' berhasil diperbarui.';
 
         return redirect()

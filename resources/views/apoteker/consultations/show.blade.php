@@ -29,11 +29,11 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
                 <span class="badge badge-mint">{{ $consultation->service?->name ?? 'Konsultasi' }}</span>
                 @if ($consultation->has_red_flag)
-                    <span class="badge badge-danger"><i data-lucide="shield-alert"></i> Red Flag Terdeteksi</span>
+                    <span class="badge badge-danger"><i data-lucide="shield-alert"></i> Terdeteksi Tanda Bahaya</span>
                 @elseif ($consultation->service?->requires_screening)
-                    <span class="badge badge-success"><i data-lucide="shield-check"></i> Lolos Gateway Screening</span>
+                    <span class="badge badge-success"><i data-lucide="shield-check"></i> Aman untuk Swamedikasi</span>
                 @else
-                    <span class="badge badge-mint">Non-Screening</span>
+                    <span class="badge badge-mint">Tanpa Skrining</span>
                 @endif
             </div>
 
@@ -102,7 +102,7 @@
                         $selectedType = old('response_type', $resp?->response_type ?? ($consultation->has_red_flag ? 'rujukan' : 'rekomendasi'));
                     @endphp
                     <select id="response_type" name="response_type" class="select" required>
-                        <option value="rekomendasi" @selected($selectedType === 'rekomendasi')>Rekomendasi Obat (OTC)</option>
+                        <option value="rekomendasi" @selected($selectedType === 'rekomendasi')>Rekomendasi Obat Bebas</option>
                         <option value="informasi" @selected($selectedType === 'informasi')>Informasi Obat (PIO)</option>
                         <option value="edukasi" @selected($selectedType === 'edukasi')>Edukasi Kesehatan</option>
                         <option value="rujukan" @selected($selectedType === 'rujukan')>Rujukan Pemeriksaan Dokter</option>
