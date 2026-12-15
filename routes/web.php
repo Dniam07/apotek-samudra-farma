@@ -24,8 +24,10 @@ Route::get('/obat/{slug}', [MedicineController::class, 'show'])->name('medicines
 
 // Domain Konsultasi Online — Request-Response + Gateway Screening (Deniar)
 Route::get('/konsultasi', [ConsultationController::class, 'create'])->name('consultations.create');
-Route::get('/konsultasi/riwayat', [ConsultationController::class, 'index'])->name('consultations.index');
-Route::get('/konsultasi/{code}', [ConsultationController::class, 'show'])->name('consultations.show');
+Route::middleware('auth')->group(function () {
+    Route::get('/konsultasi/riwayat', [ConsultationController::class, 'index'])->name('consultations.index');
+    Route::get('/konsultasi/{code}', [ConsultationController::class, 'show'])->name('consultations.show');
+});
 
 // Domain Artikel Kesehatan (Ryan)
 Route::get('/artikel', [ArticleController::class, 'index'])->name('articles.index');
@@ -43,23 +45,31 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // =========================================================================
-// 3. Panel Apoteker (Deniar) — Terbuka sementara di branch hardcoded-ui-w-route
-//    Nanti tambahkan ->middleware(['auth', 'role:apoteker']) saat integrasi DB
+// 3. Panel Apoteker (Deniar)
 // =========================================================================
-Route::prefix('apoteker')->name('apoteker.')->group(function () {
-    Route::get('/konsultasi', [ApotekerConsultationController::class, 'index'])->name('consultations.index');
-    Route::get('/konsultasi/{code}', [ApotekerConsultationController::class, 'show'])->name('consultations.show');
-});
+Route::prefix('apoteker')
+    ->name('apoteker.')
+    ->middleware(['auth', 'role:apoteker,admin'])
+    ->group(function () {
+        Route::get('/konsultasi', [ApotekerConsultationController::class, 'index'])->name('consultations.index');
+        Route::get('/konsultasi/{code}', [ApotekerConsultationController::class, 'show'])->name('consultations.show');
+    });
 
 // =========================================================================
 // 4. Panel Admin & Profil (Deniar, Hanief, Agdita, Ryan)
-//    Nanti tambahkan ->middleware(['auth', 'role:admin']) saat integrasi DB
 // =========================================================================
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/obat', [AdminMedicineController::class, 'index'])->name('medicines.index');
-    Route::get('/staf', [StaffController::class, 'index'])->name('staff.index');
-    Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
+    Route::get('/', [DashboardController::class, 'index'])
+        ->middleware(['auth', 'role:admin,apoteker'])
+        ->name('dashboard');
+
+    Route::middleware(['auth', 'role:admin'])->group(function () {
+        Route::get('/obat', [AdminMedicineController::class, 'index'])->name('medicines.index');
+        Route::get('/staf', [StaffController::class, 'index'])->name('staff.index');
+        Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
+    });
 });
 
-Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+Route::get('/profil', [ProfileController::class, 'edit'])
+    ->middleware('auth')
+    ->name('profile.edit');
