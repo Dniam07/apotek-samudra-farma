@@ -7,6 +7,18 @@
     <link rel="stylesheet" href="{{ asset('css/apotek.css') }}">
 </head>
 <body class="admin-body">
+    @php
+        $authUser = auth()->user();
+        $displayName = $authUser?->name ?? 'Tamu Staf';
+        $displayEmail = $authUser?->email ?? '-';
+        $displayRole = $authUser?->role?->name ?? 'Staf';
+        $initials = collect(explode(' ', trim($displayName)))
+            ->filter()
+            ->take(2)
+            ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+            ->implode('') ?: 'SF';
+    @endphp
+
     <div class="admin-shell">
         {{-- Full-Height Forest Green Sidebar --}}
         <aside class="admin-sidebar" aria-label="Menu panel admin dan apoteker">
@@ -57,10 +69,10 @@
 
             <div class="side-bottom">
                 <button type="button" class="side-user-card" data-modal-open="modal-profile-logout">
-                    <span class="side-avatar">DA</span>
+                    <span class="side-avatar">{{ $initials }}</span>
                     <span class="side-user-meta">
-                        <strong>Deniar Aufan Ni'am</strong>
-                        <span>Admin Sistem · Aktif</span>
+                        <strong>{{ $displayName }}</strong>
+                        <span>{{ $displayRole }} · Aktif</span>
                     </span>
                     <i data-lucide="log-out" style="color:#94A3B8;"></i>
                 </button>
@@ -93,7 +105,7 @@
     <div class="modal-backdrop" id="modal-profile-logout" role="dialog" aria-modal="true">
         <div class="modal-box" style="max-width:400px;">
             <h3>Profil Staf &amp; Sesi</h3>
-            <p class="modal-sub">Deniar Aufan Ni'am · Admin Sistem (admin@samudrafarma.com)</p>
+            <p class="modal-sub">{{ $displayName }} · {{ $displayRole }} ({{ $displayEmail }})</p>
             <div class="list-stack" style="margin-bottom:14px;">
                 <a href="{{ route('profile.edit') }}" class="btn btn-outline btn-block">
                     <i data-lucide="settings"></i> Edit Profil &amp; Password
@@ -104,14 +116,23 @@
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn btn-outline" data-modal-close>Tutup</button>
-                <a href="{{ route('login') }}" class="btn btn-danger-solid">
-                    <i data-lucide="log-out"></i> Keluar
-                </a>
+                @auth
+                    <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+                        @csrf
+                        <button type="submit" class="btn btn-danger-solid btn-block">
+                            <i data-lucide="log-out"></i> Keluar
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-primary">
+                        <i data-lucide="log-in"></i> Masuk
+                    </a>
+                @endauth
             </div>
         </div>
     </div>
 
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="{{ asset('js/apotek.js') }}" defer></script>
 </body>
 </html>
