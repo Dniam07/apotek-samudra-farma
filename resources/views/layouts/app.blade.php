@@ -20,7 +20,7 @@
 
             <nav class="nav-links" aria-label="Navigasi utama">
                 <a href="{{ route('medicines.index') }}" class="nav-link {{ request()->routeIs('medicines.*') ? 'active' : '' }}">Obat</a>
-                <a href="{{ route('consultations.create') }}" class="nav-link {{ request()->routeIs('consultations.*') ? 'active' : '' }}">Konsultasi</a>
+                <a href="{{ route('consultations.create') }}" class="nav-link {{ request()->routeIs('consultations.create') ? 'active' : '' }}">Konsultasi</a>
                 <a href="{{ route('home') }}#lokasi" class="nav-link">Lokasi</a>
                 <a href="{{ route('articles.index') }}" class="nav-link {{ request()->routeIs('articles.*') ? 'active' : '' }}">Artikel</a>
             </nav>
@@ -36,7 +36,7 @@
                             <i data-lucide="message-square"></i> Panel Apoteker
                         </a>
                     @else
-                        <a href="{{ route('consultations.index') }}" class="nav-link {{ request()->routeIs('consultations.index', 'consultations.show') ? 'active' : '' }}">Riwayat</a>
+                        <a href="{{ route('consultations.index') }}" class="nav-link {{ request()->routeIs('consultations.index', 'consultations.show', 'consultations.edit') ? 'active' : '' }}">Riwayat</a>
                     @endif
 
                     <a href="{{ route('profile.edit') }}" class="badge badge-mint" title="Profil Saya">

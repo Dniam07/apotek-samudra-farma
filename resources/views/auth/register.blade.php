@@ -19,21 +19,33 @@
             <div class="field">
                 <label for="name">NAMA LENGKAP</label>
                 <input id="name" class="input" type="text" name="name" value="{{ old('name') }}" placeholder="Nama lengkap Anda" required autofocus>
+                @error('name')
+                    <div class="field-error">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="field">
                 <label for="email">EMAIL</label>
                 <input id="email" class="input" type="email" name="email" value="{{ old('email') }}" placeholder="nama@email.com" required>
+                @error('email')
+                    <div class="field-error">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="field">
                 <label for="phone">NOMOR WHATSAPP (OPSIONAL)</label>
                 <input id="phone" class="input" type="text" name="phone" value="{{ old('phone') }}" placeholder="08xxxxxxxxxx">
+                @error('phone')
+                    <div class="field-error">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="field">
                 <label for="password">KATA SANDI</label>
                 <input id="password" class="input" type="password" name="password" placeholder="Minimal 8 karakter" required>
+                @error('password')
+                    <div class="field-error">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="field">
