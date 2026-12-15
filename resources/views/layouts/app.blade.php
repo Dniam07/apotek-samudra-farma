@@ -26,12 +26,36 @@
             </nav>
 
             <div class="nav-actions">
-                <a href="{{ route('consultations.index') }}" class="nav-link {{ request()->routeIs('consultations.index', 'consultations.show') ? 'active' : '' }}">Riwayat</a>
-                <a href="{{ route('admin.dashboard') }}" class="btn btn-outline btn-sm">Panel Admin</a>
-                <a href="{{ route('login') }}" class="btn btn-primary btn-sm">
-                    Login Admin
-                    <i data-lucide="arrow-right"></i>
-                </a>
+                @auth
+                    @if(auth()->user()->hasRole('admin'))
+                        <a href="{{ route('admin.dashboard') }}" class="btn btn-teal btn-sm">
+                            <i data-lucide="layout-grid"></i> Panel Admin
+                        </a>
+                    @elseif(auth()->user()->hasRole('apoteker'))
+                        <a href="{{ route('apoteker.consultations.index') }}" class="btn btn-teal btn-sm">
+                            <i data-lucide="message-square"></i> Panel Apoteker
+                        </a>
+                    @else
+                        <a href="{{ route('consultations.index') }}" class="nav-link {{ request()->routeIs('consultations.index', 'consultations.show') ? 'active' : '' }}">Riwayat</a>
+                    @endif
+
+                    <a href="{{ route('profile.edit') }}" class="badge badge-mint" title="Profil Saya">
+                        <i data-lucide="user"></i> {{ auth()->user()->name }}
+                    </a>
+
+                    <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+                        @csrf
+                        <button type="submit" class="btn btn-outline btn-sm">
+                            <i data-lucide="log-out"></i> Keluar
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('register') }}" class="btn btn-outline btn-sm">Daftar</a>
+                    <a href="{{ route('login') }}" class="btn btn-primary btn-sm">
+                        Masuk
+                        <i data-lucide="arrow-right"></i>
+                    </a>
+                @endauth
             </div>
         </header>
     </div>
@@ -66,7 +90,7 @@
         </div>
     </footer>
 
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
     <script src="{{ asset('js/apotek.js') }}" defer></script>
 </body>
 </html>
