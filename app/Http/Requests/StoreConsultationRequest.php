@@ -8,7 +8,7 @@ class StoreConsultationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return $this->user()?->hasRole('pasien') ?? false;
     }
 
     public function rules(): array

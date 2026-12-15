@@ -51,9 +51,15 @@
                     <p style="margin:0;font-size:13.5px;color:var(--muted);">Pilih jenis pelayanan, lengkapi data, dan tanggapan resmi Apoteker akan tersimpan di Riwayat Anda.</p>
                 </div>
                 @auth
-                    <a href="{{ route('consultations.index') }}" class="btn btn-outline btn-sm">
-                        <i data-lucide="history"></i> Riwayat Saya
-                    </a>
+                    @if (auth()->user()->hasRole('pasien'))
+                        <a href="{{ route('consultations.index') }}" class="btn btn-outline btn-sm">
+                            <i data-lucide="history"></i> Riwayat Saya
+                        </a>
+                    @else
+                        <a href="{{ route('apoteker.consultations.index') }}" class="btn btn-teal btn-sm">
+                            <i data-lucide="message-square"></i> Buka Antrean Apoteker
+                        </a>
+                    @endif
                 @endauth
             </div>
 
@@ -92,6 +98,21 @@
                                 @endif
                             </div>
                         @endforeach
+                    </div>
+                </div>
+            @elseif (! auth()->user()->hasRole('pasien'))
+                <div class="info-panel" style="margin:0 0 18px;border-color:var(--teal);background:var(--mint);">
+                    <h3 style="color:var(--forest);margin-bottom:6px;">Anda Sedang Masuk sebagai {{ auth()->user()->role?->name ?? 'Staf' }}</h3>
+                    <p style="margin:0 0 14px;font-size:13.5px;color:var(--body);line-height:1.6;">
+                        Formulir pengajuan konsultasi hanya digunakan oleh akun <strong>Pasien</strong>. Sebagai staf apotek, Anda dapat meninjau dan menanggapi permintaan pasien melalui Panel Antrean Apoteker.
+                    </p>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <a href="{{ route('apoteker.consultations.index') }}" class="btn btn-primary">
+                            <i data-lucide="message-square"></i> Kelola Antrean Konsultasi
+                        </a>
+                        <a href="{{ route('admin.dashboard') }}" class="btn btn-outline">
+                            <i data-lucide="layout-grid"></i> Ke Dashboard Panel
+                        </a>
                     </div>
                 </div>
             @else

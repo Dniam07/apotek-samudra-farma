@@ -22,16 +22,18 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/obat', [MedicineController::class, 'index'])->name('medicines.index');
 Route::get('/obat/{slug}', [MedicineController::class, 'show'])->name('medicines.show');
 
-// Domain Konsultasi Online — Request-Response + Gateway Screening (Deniar)
+// Domain Konsultasi Online (Deniar)
 Route::get('/konsultasi', [ConsultationController::class, 'create'])->name('consultations.create');
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role:pasien'])->group(function () {
     Route::post('/konsultasi', [ConsultationController::class, 'store'])->name('consultations.store');
     Route::get('/konsultasi/riwayat', [ConsultationController::class, 'index'])->name('consultations.index');
-    Route::get('/konsultasi/{code}', [ConsultationController::class, 'show'])->name('consultations.show');
     Route::get('/konsultasi/{code}/edit', [ConsultationController::class, 'edit'])->name('consultations.edit');
     Route::put('/konsultasi/{code}', [ConsultationController::class, 'update'])->name('consultations.update');
     Route::delete('/konsultasi/{code}', [ConsultationController::class, 'destroy'])->name('consultations.destroy');
 });
+Route::get('/konsultasi/{code}', [ConsultationController::class, 'show'])
+    ->middleware(['auth', 'role:admin,apoteker,pasien'])
+    ->name('consultations.show');
 
 // Domain Artikel Kesehatan (Ryan)
 Route::get('/artikel', [ArticleController::class, 'index'])->name('articles.index');
@@ -77,5 +79,5 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::get('/profil', [ProfileController::class, 'edit'])
-    ->middleware('auth')
+    ->middleware(['auth', 'role:admin,apoteker,pasien'])
     ->name('profile.edit');
