@@ -25,8 +25,12 @@ Route::get('/obat/{slug}', [MedicineController::class, 'show'])->name('medicines
 // Domain Konsultasi Online — Request-Response + Gateway Screening (Deniar)
 Route::get('/konsultasi', [ConsultationController::class, 'create'])->name('consultations.create');
 Route::middleware('auth')->group(function () {
+    Route::post('/konsultasi', [ConsultationController::class, 'store'])->name('consultations.store');
     Route::get('/konsultasi/riwayat', [ConsultationController::class, 'index'])->name('consultations.index');
     Route::get('/konsultasi/{code}', [ConsultationController::class, 'show'])->name('consultations.show');
+    Route::get('/konsultasi/{code}/edit', [ConsultationController::class, 'edit'])->name('consultations.edit');
+    Route::put('/konsultasi/{code}', [ConsultationController::class, 'update'])->name('consultations.update');
+    Route::delete('/konsultasi/{code}', [ConsultationController::class, 'destroy'])->name('consultations.destroy');
 });
 
 // Domain Artikel Kesehatan (Ryan)
@@ -53,6 +57,8 @@ Route::prefix('apoteker')
     ->group(function () {
         Route::get('/konsultasi', [ApotekerConsultationController::class, 'index'])->name('consultations.index');
         Route::get('/konsultasi/{code}', [ApotekerConsultationController::class, 'show'])->name('consultations.show');
+        Route::post('/konsultasi/{code}/tanggapi', [ApotekerConsultationController::class, 'respond'])->name('consultations.respond');
+        Route::delete('/konsultasi/{code}', [ApotekerConsultationController::class, 'destroy'])->name('consultations.destroy');
     });
 
 // =========================================================================
