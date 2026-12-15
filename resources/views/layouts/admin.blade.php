@@ -9,11 +9,14 @@
 <body class="admin-body">
     @php
         $authUser = auth()->user();
-        $displayName = $authUser?->name ?? 'Tamu Staf';
+        $displayName = $authUser?->name ?? 'Staf Apotek';
         $displayEmail = $authUser?->email ?? '-';
         $displayRole = $authUser?->role?->name ?? 'Staf';
         $isAdmin = $authUser?->hasRole('admin') ?? false;
-        $pendingConsultationsCount = \App\Models\Consultation::where('status', 'menunggu')->count();
+        $isStaff = $authUser?->hasRole('admin', 'apoteker') ?? false;
+        $pendingConsultationsCount = $isStaff
+            ? \App\Models\Consultation::where('status', 'menunggu')->count()
+            : 0;
         $initials = collect(explode(' ', trim($displayName)))
             ->filter()
             ->take(2)
@@ -25,30 +28,32 @@
         {{-- Full-Height Forest Green Sidebar --}}
         <aside class="admin-sidebar" aria-label="Menu panel admin dan apoteker">
             <div>
-                <a href="{{ route('admin.dashboard') }}" class="admin-brand">
+                <a href="{{ $isStaff ? route('admin.dashboard') : route('home') }}" class="admin-brand">
                     <span class="admin-brand-icon" aria-hidden="true"><i data-lucide="plus"></i></span>
                     <span>
                         <strong>Samudra Farma</strong>
-                        <span>{{ request()->routeIs('apoteker.*') ? 'Panel Apoteker Klinis' : 'Panel Manajemen Admin' }}</span>
+                        <span>{{ $isAdmin ? 'Panel Manajemen Admin' : 'Panel Apoteker Klinis' }}</span>
                     </span>
                 </a>
 
-                <div class="side-group-label">Utama</div>
-                <nav class="side-nav">
-                    <a href="{{ route('admin.dashboard') }}" class="side-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                        <span class="side-link-left"><i data-lucide="layout-grid"></i> Dashboard</span>
-                    </a>
-                </nav>
+                @if ($isStaff)
+                    <div class="side-group-label">Utama</div>
+                    <nav class="side-nav">
+                        <a href="{{ route('admin.dashboard') }}" class="side-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                            <span class="side-link-left"><i data-lucide="layout-grid"></i> Dashboard</span>
+                        </a>
+                    </nav>
 
-                <div class="side-group-label">Layanan Klinis (Apoteker)</div>
-                <nav class="side-nav">
-                    <a href="{{ route('apoteker.consultations.index') }}" class="side-link {{ request()->routeIs('apoteker.consultations.*') ? 'active' : '' }}">
-                        <span class="side-link-left"><i data-lucide="message-square"></i> Antrean Konsultasi</span>
-                        @if ($pendingConsultationsCount > 0)
-                            <span class="side-pill">{{ $pendingConsultationsCount }}</span>
-                        @endif
-                    </a>
-                </nav>
+                    <div class="side-group-label">Layanan Klinis (Apoteker)</div>
+                    <nav class="side-nav">
+                        <a href="{{ route('apoteker.consultations.index') }}" class="side-link {{ request()->routeIs('apoteker.consultations.*') ? 'active' : '' }}">
+                            <span class="side-link-left"><i data-lucide="message-square"></i> Antrean Konsultasi</span>
+                            @if ($pendingConsultationsCount > 0)
+                                <span class="side-pill">{{ $pendingConsultationsCount }}</span>
+                            @endif
+                        </a>
+                    </nav>
+                @endif
 
                 @if ($isAdmin)
                     <div class="side-group-label">Master Data (Admin)</div>
