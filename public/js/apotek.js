@@ -62,15 +62,18 @@ document.addEventListener('DOMContentLoaded', () => {
         searchInput?.addEventListener('input', applyFilter);
     }
 
-    // 3. Gateway Screening Toggle on Konsultasi Form (Swamedikasi -> Red Flags)
+    // 3. Gateway Screening Toggle on Konsultasi Form (data-requires-screening="1")
     const serviceSelect = document.getElementById('service_type');
     const screeningBox = document.getElementById('gateway-screening-box');
     const redFlagAlert = document.getElementById('redflag-alert');
     const submitBtn = document.getElementById('consult-submit-btn');
 
     if (serviceSelect && screeningBox) {
+        const defaultSubmitText = submitBtn?.dataset.defaultLabel || submitBtn?.textContent || 'Kirim Permintaan Konsultasi';
+
         const updateScreening = () => {
-            const isSwamed = serviceSelect.value === 'swamedikasi';
+            const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
+            const isSwamed = selectedOption?.dataset.requiresScreening === '1' || serviceSelect.value === 'swamedikasi';
             screeningBox.style.display = isSwamed ? 'block' : 'none';
             const checkedCount = isSwamed
                 ? screeningBox.querySelectorAll('input[type="checkbox"]:checked').length
@@ -80,8 +83,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (submitBtn) {
                 submitBtn.textContent = checkedCount > 0
-                    ? 'Simpan & Lihat Arahan Rujukan Medis →'
-                    : 'Kirim Permintaan Konsultasi →';
+                    ? 'Simpan & Lihat Arahan Rujukan Medis'
+                    : defaultSubmitText;
             }
         };
 
