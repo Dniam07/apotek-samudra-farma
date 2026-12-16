@@ -75,6 +75,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/obat', [AdminMedicineController::class, 'index'])->name('medicines.index');
         Route::get('/staf', [StaffController::class, 'index'])->name('staff.index');
         Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
+        Route::post('/artikel', [AdminArticleController::class, 'store'])->name('articles.store');
+        Route::put('/artikel/{article}', [AdminArticleController::class, 'update'])->name('articles.update');
+        Route::delete('/artikel/{article}', [AdminArticleController::class, 'destroy'])->name('articles.destroy');
     });
 });
 
