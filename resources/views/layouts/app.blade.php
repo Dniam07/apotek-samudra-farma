@@ -72,11 +72,11 @@
             <div class="footer-inner">
                 <div>
                     <h3>Apotek Samudra Farma</h3>
-                    <p>Jl. Samudra Raya No. 45, Kec. Samudra, Kota Sehat · Telp: (021) 5589-2400</p>
+                    <p>Jl. Prof. M. Yamin, Karangklesem, Kec. Purwokerto Selatan, Kab. Banyumas, Jawa Tengah</p>
                     <p><strong>Buka Setiap Hari: 07:00 – 22:00 WIB (Apoteker Siaga)</strong></p>
                 </div>
                 <div class="hero-cta">
-                    <a href="https://maps.google.com/?q=Purwokerto" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+                    <a href="https://maps.app.goo.gl/CNHsRDXPFELuF77X8" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
                         <i data-lucide="navigation"></i>
                         Petunjuk Arah (Google Maps)
                     </a>

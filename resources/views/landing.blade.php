@@ -51,7 +51,7 @@
             title="Lokasi Apotek Samudra Farma Purwokerto"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=109.2260%2C-7.4365%2C109.2560%2C-7.4195&amp;layer=mapnik&amp;marker=-7.4280%2C109.2410">
+            src="https://www.openstreetmap.org/export/embed.html?bbox=109.2346%2C-7.4514%2C109.2426%2C-7.4454&amp;layer=mapnik&amp;marker=-7.4483992%2C109.2385935">
         </iframe>
     </section>
 @endsection
