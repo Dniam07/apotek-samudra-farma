@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MedicineController as AdminMedicineController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Api\MedicineApiController;
 use App\Http\Controllers\Api\StaffApiController;
 use App\Http\Controllers\Apoteker\ConsultationController as ApotekerConsultationController;
 use App\Http\Controllers\ArticleController;
@@ -73,8 +74,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->name('dashboard');
 
     Route::middleware(['auth', 'role:admin'])->group(function () {
+        // Domain CRUD Obat (Agdita)
         Route::get('/obat', [AdminMedicineController::class, 'index'])->name('medicines.index');
+        Route::get('/obat/tambah', [AdminMedicineController::class, 'create'])->name('medicines.create');
+        Route::post('/obat', [AdminMedicineController::class, 'store'])->name('medicines.store');
+        Route::get('/obat/{medicine}/edit', [AdminMedicineController::class, 'edit'])->name('medicines.edit');
+        Route::put('/obat/{medicine}', [AdminMedicineController::class, 'update'])->name('medicines.update');
+        Route::delete('/obat/{medicine}', [AdminMedicineController::class, 'destroy'])->name('medicines.destroy');
 
+        // Domain CRUD Staf (Hanief)
         Route::prefix('staf')->name('staff.')->group(function () {
             Route::get('/', [StaffController::class, 'index'])->name('index');
             Route::get('/tambah', [StaffController::class, 'create'])->name('create');
@@ -84,6 +92,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('/{staff}', [StaffController::class, 'destroy'])->name('destroy');
         });
 
+        // Domain CRUD Artikel (Ryan)
         Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
     });
 });
@@ -95,9 +104,14 @@ Route::middleware(['auth', 'role:admin,apoteker,pasien'])->prefix('profil')->nam
 });
 
 // =========================================================================
-// 5. REST API Modul Staf (Hanief)
+// 5. REST API Modul Staf (Hanief) & Obat (Agdita)
 // =========================================================================
 Route::middleware(['auth', 'role:admin'])->prefix('api/staf')->name('api.staff.')->group(function () {
     Route::get('/', [StaffApiController::class, 'index'])->name('index');
     Route::get('/{staff}', [StaffApiController::class, 'show'])->name('show');
+});
+
+Route::prefix('api/v1')->group(function () {
+    Route::get('/medicines', [MedicineApiController::class, 'index']);
+    Route::get('/medicines/{slug}', [MedicineApiController::class, 'show']);
 });

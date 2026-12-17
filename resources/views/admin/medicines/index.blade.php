@@ -3,15 +3,19 @@
 @section('title', 'Kelola Data & Stok Obat')
 
 @section('content')
+    @php
+        $safePercent = $totalProducts > 0 ? round(($safeStockCount / $totalProducts) * 100) : 0;
+    @endphp
+
     <div class="kpi-grid">
         <div class="kpi-card">
             <div class="kpi-top">
                 <span class="kpi-label">TOTAL PRODUK OBAT</span>
                 <span class="kpi-icon"><i data-lucide="pill"></i></span>
             </div>
-            <div class="kpi-value">8 Produk</div>
-            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:72%;"></div></div>
-            <div class="kpi-sub">6 produk stok aman · 2 produk perlu restok segera</div>
+            <div class="kpi-value">{{ $totalProducts }} Produk</div>
+            <div class="kpi-bar"><div class="kpi-bar-fill" style="width:{{ $safePercent }}%;"></div></div>
+            <div class="kpi-sub">{{ $safeStockCount }} produk stok aman · {{ $lowStockCount }} produk perlu restok segera</div>
         </div>
 
         <div class="kpi-card">
@@ -19,109 +23,98 @@
                 <span class="kpi-label">TOTAL STOK TERSEDIA</span>
                 <span class="kpi-icon"><i data-lucide="package-check"></i></span>
             </div>
-            <div class="kpi-value">389 Unit</div>
+            <div class="kpi-value">{{ number_format($totalUnits, 0, ',', '.') }} Unit</div>
             <div class="kpi-bar"><div class="kpi-bar-fill green" style="width:85%;"></div></div>
-            <div class="kpi-sub">Paracetamol &amp; Vitamin C paling banyak dicari minggu ini</div>
+            <div class="kpi-sub">Total keseluruhan stok obat aktif &amp; non-aktif di apotek</div>
         </div>
     </div>
 
     <section class="panel-card">
-        <div class="panel-head">
+        <div class="panel-head" style="flex-wrap: wrap; gap: 1rem;">
             <h2>Daftar Data &amp; Stok Obat</h2>
-            <button type="button" class="btn btn-edit" data-modal-open="modal-obat-form">
-                <i data-lucide="plus"></i> Tambah Obat
-            </button>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+                <form action="{{ route('admin.medicines.index') }}" method="GET" style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+                    <input type="text"
+                           name="q"
+                           value="{{ request('q') }}"
+                           class="input"
+                           style="padding: 8px 12px; min-width: 210px;"
+                           placeholder="Cari nama, golongan, rak...">
+
+                    <label style="display: flex; align-items: center; gap: 0.35rem; font-size: 13px; cursor: pointer;">
+                        <input type="checkbox" name="low_stock" value="1" {{ request('low_stock') ? 'checked' : '' }}>
+                        <span>Stok Menipis</span>
+                    </label>
+
+                    <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+
+                    @if(request()->hasAny(['q', 'low_stock']))
+                        <a href="{{ route('admin.medicines.index') }}" class="btn btn-outline btn-sm">Reset</a>
+                    @endif
+                </form>
+
+                <a href="{{ route('admin.medicines.create') }}" class="btn btn-edit">
+                    <i data-lucide="plus"></i> Tambah Obat
+                </a>
+            </div>
         </div>
 
         <div class="list-stack">
-            <div class="list-row">
-                <div class="list-row-left">
-                    <div class="row-avatar"><i data-lucide="pill"></i></div>
-                    <div class="list-row-info">
-                        <strong>Amoxicillin 500mg · Obat Keras (Wajib Resep)</strong>
-                        <span>Stok Tersisa: 8 Strip · Min. Stok: 25 Strip · Perlu restok segera dari distributor</span>
+            @forelse($medicines as $medicine)
+                <div class="list-row">
+                    <div class="list-row-left">
+                        <div class="row-avatar" style="overflow: hidden;">
+                            @if($medicine->image)
+                                <img src="{{ asset('storage/' . $medicine->image) }}"
+                                     alt="{{ $medicine->name }}"
+                                     style="width: 100%; height: 100%; object-fit: cover;">
+                            @else
+                                <i data-lucide="pill"></i>
+                            @endif
+                        </div>
+                        <div class="list-row-info">
+                            <strong>{{ $medicine->name }} · {{ $medicine->drug_class }} ({{ $medicine->packaging }})</strong>
+                            <span>
+                                @if($medicine->stock <= $medicine->min_stock)
+                                    <span style="color: #dc2626; font-weight: 700;">Stok Tersisa: {{ $medicine->stock }} {{ $medicine->unit }} · Min. Stok: {{ $medicine->min_stock }} {{ $medicine->unit }} (Perlu Restok)</span>
+                                @else
+                                    Stok Tersedia: {{ $medicine->stock }} {{ $medicine->unit }}
+                                @endif
+                                · Harga: Rp {{ number_format($medicine->price, 0, ',', '.') }}/{{ strtolower($medicine->unit) }}
+                                @if($medicine->rack_location)
+                                    · {{ $medicine->rack_location }}
+                                @endif
+                                ({{ $medicine->category->name ?? 'Umum' }})
+                            </span>
+                        </div>
+                    </div>
+                    <div class="list-row-actions">
+                        <form action="{{ route('admin.medicines.destroy', $medicine->id) }}"
+                              method="POST"
+                              style="display: inline;"
+                              onsubmit="return confirm('Data yang sudah dihapus tidak dapat dikembalikan. Yakin hapus {{ addslashes($medicine->name) }}?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-delete">Hapus</button>
+                        </form>
+                        <a href="{{ route('admin.medicines.edit', $medicine->id) }}" class="btn btn-edit">Edit Stok</a>
                     </div>
                 </div>
-                <div class="list-row-actions">
-                    <button type="button" class="btn btn-delete" data-modal-open="modal-confirm-delete">Hapus</button>
-                    <button type="button" class="btn btn-edit" data-modal-open="modal-obat-form">Edit Stok</button>
-                </div>
-            </div>
-
-            <div class="list-row">
-                <div class="list-row-left">
-                    <div class="row-avatar"><i data-lucide="pill"></i></div>
+            @empty
+                <div class="list-row" style="justify-content: center; padding: 2rem; text-align: center;">
                     <div class="list-row-info">
-                        <strong>Paracetamol 500mg · Obat Bebas (Strip 10 Kaplet)</strong>
-                        <span>Stok Tersedia: 120 Strip · Harga: Rp 6.500/strip · Rak A1 (Demam &amp; Nyeri)</span>
+                        <strong>Belum ada data obat</strong>
+                        <span>Klik tombol "+ Tambah Obat" di kanan atas untuk menambahkan stok obat baru.</span>
                     </div>
                 </div>
-                <div class="list-row-actions">
-                    <button type="button" class="btn btn-delete" data-modal-open="modal-confirm-delete">Hapus</button>
-                    <button type="button" class="btn btn-edit" data-modal-open="modal-obat-form">Edit Stok</button>
-                </div>
-            </div>
-
-            <div class="list-row">
-                <div class="list-row-left">
-                    <div class="row-avatar"><i data-lucide="pill"></i></div>
-                    <div class="list-row-info">
-                        <strong>Vitamin C 1000mg · Suplemen Imunitas (Tube 10 Tab)</strong>
-                        <span>Stok Tersedia: 64 Tube · Harga: Rp 24.000/tube · Rak B1 (Vitamin)</span>
-                    </div>
-                </div>
-                <div class="list-row-actions">
-                    <button type="button" class="btn btn-delete" data-modal-open="modal-confirm-delete">Hapus</button>
-                    <button type="button" class="btn btn-edit" data-modal-open="modal-obat-form">Edit Stok</button>
-                </div>
-            </div>
+            @endforelse
         </div>
+
+        @if($medicines->hasPages())
+            <div style="margin-top: 1.25rem;">
+                {{ $medicines->links() }}
+            </div>
+        @endif
     </section>
-
-    {{-- Modal Tambah / Edit Stok Obat (Matches Figma 150:326) --}}
-    <div class="modal-backdrop" id="modal-obat-form" role="dialog" aria-modal="true">
-        <div class="modal-box">
-            <h3>Tambah / Perbarui Data Stok Obat</h3>
-            <p class="modal-sub">Lengkapi detail produk, golongan, jumlah stok, dan harga jual.</p>
-            <div class="field">
-                <label>NAMA OBAT &amp; KEMASAN</label>
-                <input type="text" class="input" value="Amoxicillin 500mg · Strip 10 Kaplet">
-            </div>
-            <div class="field">
-                <label>KATEGORI &amp; GOLONGAN</label>
-                <select class="select">
-                    <option>Obat Demam · Obat Bebas</option>
-                    <option selected>Infeksi Bakteri · Obat Keras (Wajib Resep)</option>
-                    <option>Vitamin · Suplemen</option>
-                    <option>P3K &amp; Luka · Alat Kesehatan</option>
-                </select>
-            </div>
-            <div class="form-row-2">
-                <div class="field">
-                    <label>JUMLAH STOK</label>
-                    <input type="number" class="input" value="50">
-                </div>
-                <div class="field">
-                    <label>HARGA JUAL (RP)</label>
-                    <input type="number" class="input" value="14500">
-                </div>
-            </div>
-            <div class="modal-actions">
-                <button type="button" class="btn btn-outline" data-modal-close>Batal</button>
-                <button type="button" class="btn btn-primary" data-modal-close>Simpan Perubahan</button>
-            </div>
-        </div>
-    </div>
-
-    {{-- Modal Konfirmasi Hapus (Matches Figma 151:561) --}}
-    <div class="modal-backdrop" id="modal-confirm-delete" role="dialog" aria-modal="true">
-        <div class="modal-box" style="max-width:420px;">
-            <h3>Hapus Data Ini?</h3>
-            <p class="modal-sub">Data yang sudah dihapus tidak dapat dikembalikan. Pastikan pilihan Anda sudah benar sebelum melanjutkan.</p>
-            <div class="modal-actions">
-                <button type="button" class="btn btn-outline" data-modal-close>Batal</button>
-                <button type="button" class="btn btn-danger-solid" data-modal-close>Ya, Hapus Data</button>
-            </div>
-        </div>
-    </div>
 @endsection
