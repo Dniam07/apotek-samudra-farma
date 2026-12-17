@@ -94,6 +94,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Domain CRUD Artikel (Ryan)
         Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
+        Route::post('/artikel', [AdminArticleController::class, 'store'])->name('articles.store');
+        Route::put('/artikel/{article}', [AdminArticleController::class, 'update'])->name('articles.update');
+        Route::delete('/artikel/{article}', [AdminArticleController::class, 'destroy'])->name('articles.destroy');
     });
 });
 
