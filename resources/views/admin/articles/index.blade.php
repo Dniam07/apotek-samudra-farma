@@ -3,23 +3,6 @@
 @section('title', 'Kelola Artikel Kesehatan')
 
 @section('content')
-    @if(session('success'))
-        <div class="card" style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:12px 16px;margin-bottom:18px;font-size:13.5px;font-weight:600;">
-            ✓ {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="card" style="background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;padding:12px 16px;margin-bottom:18px;font-size:13px;">
-            <strong style="display:block;margin-bottom:4px;">Gagal menyimpan artikel, periksa kembali isian berikut:</strong>
-            <ul style="margin:0;padding-left:18px;">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <div class="kpi-grid">
         <div class="kpi-card">
             <div class="kpi-top">
@@ -58,14 +41,14 @@
                     <div class="list-row-left">
                         <div class="row-avatar"><i data-lucide="file-text"></i></div>
                         <div class="list-row-info">
-                            <strong>
-                                {{ $art->title }}
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+                                <strong style="margin:0;">{{ $art->title }}</strong>
                                 @if($art->is_published)
-                                    <span class="badge badge-success" style="margin-left:6px;font-size:11px;">Terbit</span>
+                                    <span class="badge badge-success" style="display:inline-flex;width:auto;font-size:11px;">Terbit</span>
                                 @else
-                                    <span class="badge badge-mint" style="margin-left:6px;font-size:11px;">Draft</span>
+                                    <span class="badge badge-mint" style="display:inline-flex;width:auto;font-size:11px;">Draft</span>
                                 @endif
-                            </strong>
+                            </div>
                             <span>
                                 {{ $art->category->name ?? 'Tanpa Kategori' }}
                                 · {{ $art->author->name ?? 'Tim Farmasi' }}
