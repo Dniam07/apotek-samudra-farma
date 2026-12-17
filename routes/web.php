@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MedicineController as AdminMedicineController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Api\StaffApiController;
 use App\Http\Controllers\Apoteker\ConsultationController as ApotekerConsultationController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
@@ -73,11 +74,30 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(['auth', 'role:admin'])->group(function () {
         Route::get('/obat', [AdminMedicineController::class, 'index'])->name('medicines.index');
-        Route::get('/staf', [StaffController::class, 'index'])->name('staff.index');
+
+        Route::prefix('staf')->name('staff.')->group(function () {
+            Route::get('/', [StaffController::class, 'index'])->name('index');
+            Route::get('/tambah', [StaffController::class, 'create'])->name('create');
+            Route::post('/', [StaffController::class, 'store'])->name('store');
+            Route::get('/{staff}/edit', [StaffController::class, 'edit'])->name('edit');
+            Route::put('/{staff}', [StaffController::class, 'update'])->name('update');
+            Route::delete('/{staff}', [StaffController::class, 'destroy'])->name('destroy');
+        });
+
         Route::get('/artikel', [AdminArticleController::class, 'index'])->name('articles.index');
     });
 });
 
-Route::get('/profil', [ProfileController::class, 'edit'])
-    ->middleware(['auth', 'role:admin,apoteker,pasien'])
-    ->name('profile.edit');
+Route::middleware(['auth', 'role:admin,apoteker,pasien'])->prefix('profil')->name('profile.')->group(function () {
+    Route::get('/', [ProfileController::class, 'edit'])->name('edit');
+    Route::put('/', [ProfileController::class, 'update'])->name('update');
+    Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password.update');
+});
+
+// =========================================================================
+// 5. REST API Modul Staf (Hanief)
+// =========================================================================
+Route::middleware(['auth', 'role:admin'])->prefix('api/staf')->name('api.staff.')->group(function () {
+    Route::get('/', [StaffApiController::class, 'index'])->name('index');
+    Route::get('/{staff}', [StaffApiController::class, 'show'])->name('show');
+});
