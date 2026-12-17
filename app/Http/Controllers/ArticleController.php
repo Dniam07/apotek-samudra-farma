@@ -2,52 +2,48 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
+use App\Models\ArticleCategory;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
 {
-    private function articles(): array
+    public function index(Request $request): View
     {
-        return [
-            [
-                'slug' => 'panduan-dosis-paracetamol-anak-dewasa',
-                'category' => 'PANDUAN OBAT & DOSIS · DITINJAU APOTEKER',
-                'title' => 'Panduan Dosis Paracetamol yang Tepat untuk Anak & Dewasa',
-                'excerpt' => 'Pelajari cara menentukan takaran obat penurun demam berdasarkan berat badan anak serta jadwal pemberian obat yang aman agar terhindar dari overdosis.',
-                'meta' => '5 Menit Baca · apt. Budi Santoso, S.Farm.',
-                'image' => 'images/med-sanmol-sirup.jpg',
-                'featured' => true,
-            ],
-            [
-                'slug' => 'mengapa-antibiotik-harus-dihabiskan',
-                'category' => 'EDUKASI FARMASI · KEAMANAN OBAT',
-                'title' => 'Mengapa Antibiotik Harus Dihabiskan & Wajib Menggunakan Resep Dokter?',
-                'excerpt' => 'Pahami risiko resistensi bakteri akibat menghentikan konsumsi antibiotik terlalu dini serta perbedaan antara infeksi bakteri dan virus biasa.',
-                'meta' => '4 Menit Baca · Tim Farmasi Samudra Farma',
-                'image' => 'images/med-antibiotik.jpg',
-                'featured' => false,
-            ],
-            [
-                'slug' => 'daftar-obat-perlengkapan-p3k-wajib-rumah',
-                'category' => 'TIPS KESEHATAN KELUARGA · PERTOLONGAN PERTAMA',
-                'title' => 'Daftar Obat & Perlengkapan P3K Wajib di Rumah Saat Darurat',
-                'excerpt' => 'Pastikan kotak P3K di rumah Anda selalu memiliki antiseptik cair, plester luka steril, paracetamol, antasida, dan obat tetes mata steril yang belum kedaluwarsa.',
-                'meta' => '6 Menit Baca · Edukasi Apotek Samudra Farma',
-                'image' => 'images/art-p3k.jpg',
-                'featured' => false,
-            ],
-        ];
-    }
+        $query = Article::with(['category', 'author'])
+            ->where('is_published', true)
+            ->latest();
 
-    public function index(): View
-    {
-        return view('articles.index', ['articles' => $this->articles()]);
+        if ($request->filled('q')) {
+            $keyword = $request->q;
+            $query->where(function ($q) use ($keyword) {
+                $q->where('title', 'like', "%{$keyword}%")
+                  ->orWhere('excerpt', 'like', "%{$keyword}%");
+            });
+        }
+
+        if ($request->filled('category')) {
+            $categorySlug = $request->category;
+            $query->whereHas('category', function ($q) use ($categorySlug) {
+                $q->where('slug', $categorySlug);
+            });
+        }
+
+        $articles = $query->paginate(6)->withQueryString();
+        $categories = ArticleCategory::orderBy('name')->get();
+
+        return view('articles.index', compact('articles', 'categories'));
     }
 
     public function show(string $slug): View
     {
-        $all = $this->articles();
-        $article = collect($all)->firstWhere('slug', $slug) ?? $all[0];
+        $article = Article::with(['category', 'author', 'relatedMedicine'])
+            ->where('slug', $slug)
+            ->where('is_published', true)
+            ->firstOrFail();
+
+        $article->increment('views_count');
 
         return view('articles.show', compact('article'));
     }

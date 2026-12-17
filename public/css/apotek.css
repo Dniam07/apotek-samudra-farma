@@ -647,20 +647,22 @@ body.admin-body {
     margin-bottom: 14px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-.admin-brand-icon {
+.admin-brand .admin-brand-icon {
     width: 38px;
     height: 38px;
     border-radius: 10px;
     background: rgba(234, 179, 8, 0.14);
     border: 1.5px solid rgba(234, 179, 8, 0.55);
     color: var(--gold);
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0;
     flex-shrink: 0;
 }
-.admin-brand-icon svg.lucide { width: 20px; height: 20px; stroke-width: 2.4; }
+.admin-brand-icon svg.lucide { width: 20px; height: 20px; stroke-width: 2.4; display: block; }
 .admin-brand strong { display: block; font-size: 14.5px; color: #fff; line-height: 1.2; }
-.admin-brand span { display: block; font-size: 11px; color: #94A3B8; margin-top: 2px; }
+.admin-brand > span:not(.admin-brand-icon) span { display: block; font-size: 11px; color: #94A3B8; margin-top: 2px; }
 
 .side-group-label {
     font-size: 10.5px;
